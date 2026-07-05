@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ thống Tra cứu Nội bộ</title>
+</head>
+<body>
+
+    <h2>Nhập Số Báo Danh</h2>
+    <input type="text" id="sbdInput" placeholder="Nhập SBD...">
+    <button onclick="handleSearch()">Tra cứu</button>
+
+    <div id="ketQua" style="margin-top: 20px;"></div>
+
+    <script>
+    function handleSearch() {
+        const sbd = document.getElementById('sbdInput').value;
+        const resultDiv = document.getElementById('ketQua');
+
+        if(!sbd) return alert("Vui lòng nhập SBD");
+
+        // Gọi tới Backend Java chạy ở localhost
+        fetch(`http://localhost:8080/api/ket-qua/${sbd}`)
+            .then(res => res.json())
+            .then(res => {
+                if(res.status === "success") {
+                    resultDiv.innerHTML = `
+                        <p><strong>Trường:</strong> ${res.data.truong}</p>
+                        <p><strong>Tổng điểm:</strong> ${res.data.tongDiem}</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<p style="color:red;">${res.message}</p>`;
+                }
+            })
+            .catch(err => {
+                resultDiv.innerHTML = "<p style='color:red;'>Không thể kết nối đến server Java.</p>";
+            });
+    }
+    </script>
+</body>
+</html>
