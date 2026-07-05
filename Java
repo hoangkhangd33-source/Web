@@ -1,0 +1,34 @@
+import org.springframework.web.bind.annotation.*;
+import java.util.HashMap;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/ket-qua")
+@CrossOrigin(origins = "*") // Cho phép Frontend của chính ông gọi vào
+public class TraCuuController {
+
+    // Giả lập dữ liệu nội bộ bằng Map thay vì setup Database phức tạp khi chưa cần
+    private static final Map<String, Map<String, Object>> dataMock = new HashMap<>();
+
+    static {
+        Map<String, Object> hocSinh = new HashMap<>();
+        hocSinh.put("truong", "Trường THPT Nội Bộ");
+        hocSinh.put("tongDiem", 16.5);
+        dataMock.put("123456", hocSinh);
+    }
+
+    @GetMapping("/{sbd}")
+    public Map<String, Object> traCuuDiem(@PathVariable String sbd) {
+        Map<String, Object> response = new HashMap<>();
+        
+        if (dataMock.containsKey(sbd)) {
+            response.put("status", "success");
+            response.put("data", dataMock.get(sbd));
+        } else {
+            response.put("status", "error");
+            response.put("message", "Không tìm thấy số báo danh trong hệ thống.");
+        }
+        
+        return response;
+    }
+}
